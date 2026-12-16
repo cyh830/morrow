@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 외출 준비물 체크리스트</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Inter 대체 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --theme-primary: #6b8cce;       /* 파스텔 블루 (기본) */
+            --theme-primary-hover: #5778ba;
+            --theme-bg-soft: #eef3fc;
+            --theme-page-bg: #f4f7fc;
+            --theme-border: #adc3ed;
+            --theme-text: #2c4373;
+            --theme-ring: rgba(107, 140, 206, 0.25);
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--theme-page-bg);
+            transition: background-color 0.25s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 테마 적용 유틸리티 클래스 */
+        .theme-bg { background-color: var(--theme-primary) !important; }
+        .theme-bg-hover:hover { background-color: var(--theme-primary-hover) !important; }
+        .theme-bg-soft { background-color: var(--theme-bg-soft) !important; }
+        .theme-text { color: var(--theme-primary) !important; }
+        .theme-text-dark { color: var(--theme-text) !important; }
+        .theme-border { border-color: var(--theme-border) !important; }
+        .theme-selected-card {
+            background-color: var(--theme-bg-soft) !important;
+            border-color: var(--theme-primary) !important;
+            color: var(--theme-text) !important;
+            box-shadow: 0 0 0 2px var(--theme-ring) !important;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 체크박스 애니메이션 */
+        .checkbox-pop {
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .checkbox-pop:active {
+            transform: scale(0.92);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl theme-bg text-white flex items-center justify-center text-xl font-bold lowercase tracking-tight shadow-sm transition-colors">
+                    m
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">morrow</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">날씨와 상황에 딱 맞는 스마트 준비물 체크리스트</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 파스텔톤 테마 색상 선택 팔레트 -->
+                <div id="themePalette" class="flex items-center gap-1.5 bg-slate-100/80 px-2.5 py-1.5 rounded-full border border-slate-200/70" title="테마 색상 변경">
+                    <!-- 자바스크립트로 파스텔 컬러 버튼 렌더링 -->
+                </div>
+                <button id="resetAllSelectionsBtn" class="text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+                    선택 초기화
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- 1. 날씨 선택 섹션 -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs font-bold">1</span>
+                    오늘 날씨는 어떤가요?
+                </h2>
+                <span class="text-xs text-slate-400">단일 선택 · 다시 누르면 해제</span>
+            </div>
+            <div id="weatherContainer" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <!-- 자바스크립트로 날씨 버튼 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 2. 상황 선택 섹션 -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full theme-bg-soft theme-text-dark flex items-center justify-center text-xs font-bold transition-colors">2</span>
+                    어떤 일정(상황)이 있나요?
+                </h2>
+                <button id="openAddModalBtn" class="text-xs font-semibold theme-text-dark theme-bg-soft hover:opacity-85 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
+                    <span>+ 상황 추가</span>
+                </button>
+            </div>
+            <div id="situationContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <!-- 자바스크립트로 상황 버튼 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 3. 스마트 체크리스트 결과 섹션 -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 min-h-[320px] flex flex-col space-y-6">
+            
+            <!-- 최상단 고정 준비물 (항상 챙길 준비물) 영역 -->
+            <div class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">📌</span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800">항상 챙길 준비물 <span class="text-xs font-medium text-slate-400">(상단 고정)</span></h3>
+                    </div>
+                    <!-- 중요도 범례 표시 -->
+                    <div class="flex items-center gap-2.5 text-[11px] font-medium text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200/70">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>필수</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>권장</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>선택</span>
+                    </div>
+                </div>
+
+                <!-- 고정 준비물 직접 추가 폼 -->
+                <form id="pinnedAddForm" class="flex flex-col sm:flex-row gap-2">
+                    <div class="flex gap-2 flex-1">
+                        <select id="pinnedPrioritySelect" class="text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300">
+                            <option value="required">🔴 필수</option>
+                            <option value="recommended">🟡 권장</option>
+                            <option value="optional">🟢 선택</option>
+                        </select>
+                        <input type="text" id="pinnedAddInput" placeholder="예: 안경, 상비약, 차키 등 항상 챙길 물건..." 
+                            class="flex-1 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-300">
+                    </div>
+                    <button type="submit" class="theme-bg theme-bg-hover text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition-colors shrink-0">
+                        고정 추가
+                    </button>
+                </form>
+
+                <!-- 고정 준비물 리스트 -->
+                <div id="pinnedChecklistContainer">
+                    <!-- 자바스크립트로 고정 준비물 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 상단 요약 및 진행률 -->
+            <div id="checklistHeader" class="hidden border-b border-slate-100 pb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <div id="selectedBadges" class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <!-- 선택된 뱃지 표시 -->
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900">맞춤 준비물 체크리스트</h3>
+                    </div>
+                    <button id="uncheckAllBtn" class="text-xs font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition-colors">
+                        체크 초기화
+                    </button>
+                </div>
+
+                <!-- 진행률 바 -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                    <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                        <span class="text-slate-600">준비 완료율</span>
+                        <span id="progressText" class="theme-text-dark">0% (0/0)</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progressBar" class="theme-bg h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 즉석 준비물 추가 입력 폼 (중요도 선택 포함) -->
+                <form id="quickAddItemForm" class="mt-4 flex flex-col sm:flex-row gap-2">
+                    <div class="flex gap-2 flex-1">
+                        <select id="quickAddPrioritySelect" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 font-medium text-slate-700 focus:outline-none focus:bg-white">
+                            <option value="required">🔴 필수</option>
+                            <option value="recommended" selected>🟡 권장</option>
+                            <option value="optional">🟢 선택</option>
+                        </select>
+                        <input type="text" id="quickAddItemInput" placeholder="현재 조합에 필요한 준비물 직접 추가..." 
+                            class="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:bg-white transition-all">
+                    </div>
+                    <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors shrink-0">
+                        추가
+                    </button>
+                </form>
+            </div>
+
+            <!-- 빈 상태 안내 화면 -->
+            <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center py-8 px-4">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center text-3xl mb-3">
+                    ☝️
+                </div>
+                <h3 class="text-base font-bold text-slate-800 mb-1">날씨나 상황을 선택해 주세요</h3>
+                <p class="text-sm text-slate-500 max-w-sm">
+                    위에서 오늘의 <span class="font-semibold text-sky-600">날씨</span> 또는 <span class="font-semibold theme-text-dark">상황</span> 중 하나만 선택하거나, 둘 다 조합해서 나만의 체크리스트를 만들어보세요!
+                </p>
+            </div>
+
+            <!-- 체크리스트 목록 영역 -->
+            <div id="checklistBody" class="hidden space-y-6">
+                <!-- 카테고리별 그룹이 동적으로 생성됨 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 커스텀 상황 추가 모달 -->
+    <div id="addSituationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">새 상황 추가하기</h3>
+                <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form id="addSituationForm" class="space-y-4">
+                <!-- 아이콘 선택 -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">아이콘 선택</label>
+                    <div id="emojiPicker" class="grid grid-cols-6 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <!-- 이모지 버튼 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 상황 이름 -->
+                <div>
+                    <label for="newSituationName" class="block text-xs font-semibold text-slate-600 mb-1.5">상황 이름 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="newSituationName" required maxlength="12" placeholder="예: 캠핑, 병원, 도서관, 데이트"
+                        class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 기본 준비물 입력 -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="newSituationItems" class="block text-xs font-semibold text-slate-600">기본 추천 준비물 (쉼표로 구분)</label>
+                        <select id="newSituationPriority" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700">
+                            <option value="required">🔴 필수 항목으로 등록</option>
+                            <option value="recommended" selected>🟡 권장 항목으로 등록</option>
+                            <option value="optional">🟢 선택 항목으로 등록</option>
+                        </select>
+                    </div>
+                    <textarea id="newSituationItems" rows="3" placeholder="예: 보조배터리, 물티슈, 신분증, 돗자리"
+                        class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">입력하지 않아도 나중에 체크리스트에서 직접 추가할 수 있어요.</p>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" id="cancelModalBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                        취소
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white theme-bg theme-bg-hover transition-colors">
+                        추가하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * ==========================================
+         * 1. 데이터 및 초기 상태 정의
+         * ==========================================
+         */
+        // 파스텔톤 테마 팔레트 정의
+        const PASTEL_THEMES = [
+            {
+                id: 'blue',
+                name: '파스텔 블루',
+                swatch: '#89a7e0',
+                primary: '#6b8cce',
+                hover: '#5778ba',
+                soft: '#eef3fc',
+                pageBg: '#f4f7fc',
+                border: '#adc3ed',
+                text: '#2c4373',
+                ring: 'rgba(107, 140, 206, 0.25)'
+            },
+            {
+                id: 'mint',
+                name: '파스텔 민트',
+                swatch: '#7ec4b6',
+                primary: '#5da89a',
+                hover: '#4b9184',
+                soft: '#ebf7f5',
+                pageBg: '#f2faf8',
+                border: '#a5d8ce',
+                text: '#23544b',
+                ring: 'rgba(93, 168, 154, 0.25)'
+            },
+            {
+                id: 'lavender',
+                name: '파스텔 라벤더',
+                swatch: '#a995d9',
+                primary: '#8e77c7',
+                hover: '#7861b3',
+                soft: '#f3effb',
+                pageBg: '#f7f4fc',
+                border: '#c7b8eb',
+                text: '#3f2e6b',
+                ring: 'rgba(142, 119, 199, 0.25)'
+            },
+            {
+                id: 'peach',
+                name: '파스텔 피치',
+                swatch: '#ff8da1',
+                primary: '#ff758f',
+                hover: '#f25c78',
+                soft: '#fdf1ee',
+                pageBg: '#fdf6f4',
+                border: '#ffb3c1',
+                text: '#802336',
+                ring: 'rgba(255, 117, 143, 0.25)'
+            },
+            {
+                id: 'sand',
+                name: '파스텔 옐로우',
+                swatch: '#ffd447',
+                primary: '#f5be18',
+                hover: '#e0aa0b',
+                soft: '#fbf7ec',
+                pageBg: '#fcfaf2',
+                border: '#ffe07d',
+                text: '#664d03',
+                ring: 'rgba(245, 190, 24, 0.25)'
+            }
+        ];
+// ... existing code ... -->
+        // 애플리케이션 상태
+        let state = {
+            selectedWeatherId: null,     // 선택된 날씨 ID (단일 토글)
+            selectedSituationIds: [],    // 선택된 상황 ID 배열 (다중 토글)
+            customSituations: [],        // 사용자가 추가한 상황 배열
+// ... existing code ... -->
+        // 현재 선택된 날씨와 상황 조합의 고유 키 생성
+        function getCurrentComboKey() {
+            const w = state.selectedWeatherId || 'none';
+            const s = state.selectedSituationIds.length > 0
+                ? [...state.selectedSituationIds].sort().join('+')
+                : 'none';
+            return `${w}__${s}`;
+        }
+// ... existing code ... -->
+        function renderSituationButtons() {
+            const container = document.getElementById('situationContainer');
+            container.innerHTML = '';
+
+            const allSituations = getAllSituations();
+
+            allSituations.forEach(sit => {
+                const isSelected = state.selectedSituationIds.includes(sit.id);
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative group';
+// ... existing code ... -->
+        function toggleSituation(situationId) {
+            if (state.selectedSituationIds.includes(situationId)) {
+                state.selectedSituationIds = state.selectedSituationIds.filter(id => id !== situationId);
+            } else {
+                state.selectedSituationIds = [...state.selectedSituationIds, situationId];
+            }
+            renderSituationButtons();
+            updateChecklistView();
+        }
+
+        function updateChecklistView() {
+            const headerEl = document.getElementById('checklistHeader');
+            const emptyEl = document.getElementById('emptyState');
+            const bodyEl = document.getElementById('checklistBody');
+
+            // 아무것도 선택되지 않은 경우
+            if (!state.selectedWeatherId && state.selectedSituationIds.length === 0) {
+                headerEl.classList.add('hidden');
+                bodyEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            headerEl.classList.remove('hidden');
+            bodyEl.classList.remove('hidden');
+
+            const weatherObj = WEATHER_DATA.find(w => w.id === state.selectedWeatherId);
+            const allSituations = getAllSituations();
+            const selectedSituationObjs = state.selectedSituationIds
+                .map(id => allSituations.find(s => s.id === id))
+                .filter(Boolean);
+
+            // 상단 선택 뱃지 렌더링
+            const badgesContainer = document.getElementById('selectedBadges');
+            badgesContainer.innerHTML = '';
+            if (weatherObj) {
+                badgesContainer.innerHTML += `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
+                        ${weatherObj.emoji} ${weatherObj.label}
+                    </span>
+                `;
+            }
+            selectedSituationObjs.forEach(situationObj => {
+                badgesContainer.innerHTML += `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold theme-bg-soft theme-text-dark">
+                        ${situationObj.emoji} ${situationObj.label}
+                    </span>
+                `;
+            });
+
+            // 카테고리별 항목 구성 및 중복 제거 (중요도 속성 유지)
+            const comboKey = getCurrentComboKey();
+            const checkedForCombo = state.checkedMap[comboKey] || {};
+            const userAddedItems = state.userAddedItemsMap[comboKey] || [];
+            const deletedSet = new Set(state.deletedItemsMap[comboKey] || []);
+            const overridesForCombo = state.priorityOverridesMap[comboKey] || {};
+
+            const seenItems = new Set();
+            const categories = [];
+
+            // 1) 선택된 상황별 준비물 (우선 배치, 상황 간 중복 자동 제거)
+            selectedSituationObjs.forEach(situationObj => {
+                if (situationObj.items.length > 0) {
+                    const uniqueSitItems = [];
+                    situationObj.items.forEach(rawItem => {
+                        const item = normalizeItem(rawItem, 'recommended');
+                        if (item.name && !deletedSet.has(item.name) && !seenItems.has(item.name)) {
+                            seenItems.add(item.name);
+                            const effectivePriority = overridesForCombo[item.name] || item.priority;
+                            uniqueSitItems.push({ name: item.name, priority: effectivePriority });
+                        }
+                    });
+                    if (uniqueSitItems.length > 0) {
+                        categories.push({
+                            id: `situation_${situationObj.id}`,
+                            title: `${situationObj.emoji} ${situationObj.label} 준비물`,
+                            badgeColor: 'theme-text-dark theme-bg-soft',
+                            items: uniqueSitItems
+                        });
+                    }
+                }
+            });
+// ... existing code ... -->
+        function deleteCustomSituation(id, label) {
+            state.customSituations = state.customSituations.filter(s => s.id !== id);
+            state.selectedSituationIds = state.selectedSituationIds.filter(sid => sid !== id);
+            saveToStorage();
+            renderSituationButtons();
+            updateChecklistView();
+            showToast(`'${label}' 상황이 삭제되었습니다.`);
+        }
+// ... existing code ... -->
+            // 전체 선택 초기화
+            document.getElementById('resetAllSelectionsBtn').addEventListener('click', () => {
+                if (!state.selectedWeatherId && state.selectedSituationIds.length === 0) {
+                    showToast('이미 선택된 항목이 없습니다.');
+                    return;
+                }
+                state.selectedWeatherId = null;
+                state.selectedSituationIds = [];
+                renderWeatherButtons();
+                renderSituationButtons();
+                updateChecklistView();
+                showToast('날씨와 상황 선택이 초기화되었습니다.');
+            });
+// ... existing code ... -->
+                // 이미 화면에 표시 중인 항목인지 검사
+                const currentDeletedSet = new Set(state.deletedItemsMap[comboKey] || []);
+                const weatherObj = WEATHER_DATA.find(w => w.id === state.selectedWeatherId);
+                const allSituations = getAllSituations();
+                const selectedSituationObjs = state.selectedSituationIds
+                    .map(id => allSituations.find(s => s.id === id))
+                    .filter(Boolean);
+                const situationItemNames = selectedSituationObjs.flatMap(sit =>
+                    sit.items.map(i => normalizeItem(i).name).filter(n => !currentDeletedSet.has(n))
+                );
+                const existingSet = new Set([
+                    ...(weatherObj ? weatherObj.items.map(i => normalizeItem(i).name).filter(n => !currentDeletedSet.has(n)) : []),
+                    ...situationItemNames,
+                    ...state.userAddedItemsMap[comboKey].map(i => normalizeItem(i).name)
+                ]);
+// ... existing code ... -->
+                state.customSituations.push(newSituation);
+                if (!state.selectedSituationIds.includes(newSituation.id)) {
+                    state.selectedSituationIds.push(newSituation.id); // 추가 즉시 자동 선택
+                }
+                saveToStorage();
+// ... existing code ... -->
